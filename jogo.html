@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Perfil Geográfico - Edição Imersiva</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@900&display=swap');
+        body { font-family: 'Inter', sans-serif; background: #020617; overflow: hidden; }
+
+        /* Área da imagem do Canva - Ocupa o máximo possível */
+        .tabuleiro-img {
+            background-image: url('tabuleiro.png.png'); /*tabuleiro*/
+            background-size: contain;
+            background-position: center;
+            background-repeat: no-repeat;
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            z-index: 1;
+        }
+
+        /* Pinos Menores e Mais Detalhados */
+        .peao {
+            cursor: grab;
+            touch-action: none;
+            z-index: 50;
+            transition: transform 0.1s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            color: white;
+            font-size: 10px;
+            border: 1px solid rgba(255,255,255,0.4);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.5), inset 0 -2px 2px rgba(0,0,0,0.3);
+        }
+
+        .peao:active {
+            cursor: grabbing;
+            transform: scale(1.5) translateY(-5px);
+            z-index: 100;
+        }
+
+        .dica-off {
+            background: #1e293b !important;
+            color: #475569 !important;
+            border-color: transparent !important;
+            opacity: 0.4;
+            transform: scale(0.9);
+        }
+    </style>
+</head>
+<body class="flex flex-col h-screen">
+
+    <header class="p-2 flex justify-between items-center bg-black/40 border-b border-white/5">
+        <h1 class="text-lg font-black text-white ml-4">PERFIL <span class="text-orange-500">GEOGRÁFICO</span></h1>
+        <button onclick="resetDicas()" class="bg-orange-600 hover:bg-orange-500 text-white px-4 py-1 rounded-md text-xs font-bold transition">
+            RESETAR RODADA
+        </button>
+    </header>
+
+    <main class="flex-grow relative flex items-center justify-center overflow-hidden">
+        <div id="tabuleiro-container" class="relative w-[95vw] h-[75vh] max-w-[1000px] max-h-[1000px]">
+            <div class="tabuleiro-img"></div>
+            </div>
+    </main>
+
+    <footer class="bg-slate-900/90 p-3 border-t border-white/10">
+        <div class="max-w-5xl mx-auto flex flex-wrap justify-center gap-1.5" id="grade-dicas">
+            </div>
+    </footer>
+
+    <script>
+        const container = document.getElementById('tabuleiro-container');
+        
+        // Cores para os 10 Jogadores
+        const cores = [
+            '#ef4444', '#3b82f6', '#22c55e', '#eab308', 
+            '#a855f7', '#ec4899', '#06b6d4', '#f97316', 
+            '#f8fafc', '#475569'
+        ];
+
+        // Criar Peões (Tamanho reduzido para 32px/8rem)
+        cores.forEach((cor, i) => {
+            const p = document.createElement('div');
+            p.className = 'peao absolute w-10 h-10 rounded-full';
+            p.style.backgroundColor = cor;
+            p.style.left = (i * 35) + 'px';
+            p.style.top = '0px';
+            p.innerText = i + 1;
+            if(i === 8) p.style.color = 'black'; // Texto preto para o peão branco
+            
+            p.onmousedown = startDragging;
+            p.ontouchstart = startDragging;
+            container.appendChild(p);
+        });
+
+        function startDragging(e) {
+            const el = e.target;
+            const isTouch = e.type === 'touchstart';
+            let shiftX = (isTouch ? e.touches[0].clientX : e.clientX) - el.getBoundingClientRect().left;
+            let shiftY = (isTouch ? e.touches[0].clientY : e.clientY) - el.getBoundingClientRect().top;
+
+            function move(e) {
+                let moveX = isTouch ? e.touches[0].clientX : e.clientX;
+                let moveY = isTouch ? e.touches[0].clientY : e.clientY;
+                const rect = container.getBoundingClientRect();
+                el.style.left = (moveX - shiftX - rect.left) + 'px';
+                el.style.top = (moveY - shiftY - rect.top) + 'px';
+            }
+
+            document.onmousemove = move;
+            document.ontouchmove = move;
+            document.onmouseup = () => { document.onmousemove = null; document.ontouchmove = null; };
+            document.ontouchend = () => { document.onmousemove = null; document.ontouchmove = null; };
+        }
+
+        // Gerar Grade de Dicas Mini
+        const grade = document.getElementById('grade-dicas');
+        for (let i = 1; i <= 20; i++) {
+            const b = document.createElement('button');
+            b.innerText = i;
+            b.className = "w-8 h-8 md:w-10 md:h-10 bg-slate-800 border border-white/10 text-white text-xs font-bold rounded flex items-center justify-center hover:bg-orange-600 transition";
+            b.onclick = function() { this.classList.toggle('dica-off'); };
+            grade.appendChild(b);
+        }
+
+        function resetDicas() {
+            document.querySelectorAll('.dica-off').forEach(b => b.classList.remove('dica-off'));
+        }
+    </script>
+</body>
+</html>
+
+
+
